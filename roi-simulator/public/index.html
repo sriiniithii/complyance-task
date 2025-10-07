@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROI Calculator - Invoicing Automation</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #A54657 0%, #f7ee7f 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      color: white;
+      margin-bottom: 40px;
+      padding: 20px 0;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 40px;
+      margin-bottom: 30px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      margin-bottom: 25px;
+      color: #2E0E02;
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #f9fafb;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    .btn-secondary {
+      background: #10b981;
+      color: white;
+      margin-left: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+
+    .btn-download {
+      background: #f59e0b;
+      color: white;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .btn-download:hover {
+      background: #d97706;
+    }
+
+    .results {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .results.show {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .metric-card {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 15px;
+      border-left: 5px solid #10b981;
+    }
+
+    .metric-label {
+      font-size: 0.9rem;
+      color: #059669;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #065f46;
+    }
+
+    .metric-unit {
+      font-size: 1.2rem;
+      color: #059669;
+      margin-left: 5px;
+    }
+
+    .scenarios-section {
+      margin-top: 40px;
+    }
+
+    .scenario-item {
+      background: #f9fafb;
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .scenario-item:hover {
+      background: white;
+      border-color: #667eea;
+      transform: translateX(5px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .scenario-name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .scenario-date {
+      font-size: 0.85rem;
+      color: #888;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      color: #667eea;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      border: 3px solid #f3f4f6;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: #dbeafe;
+      color: #1e40af;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+
+    .tooltip {
+      position: relative;
+      display: inline-block;
+      cursor: help;
+      color: #667eea;
+      margin-left: 5px;
+    }
+
+    .highlight-box {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border-left: 4px solid #f59e0b;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+
+    .highlight-box p {
+      margin: 0;
+      color: #92400e;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ Invoice Automation ROI Calculator</h1>
+      <p>Discover how much you can save by automating your invoicing process</p>
+    </header>
+
+    <div class="card">
+      <div class="grid">
+        <!-- Input Form -->
+        <div>
+          <h2> Your Business Details</h2>
+          <form id="roi-form">
+            <div class="form-group">
+              <label>Scenario Name</label>
+              <input type="text" id="scenario_name" value="Q4_Pilot" required>
+            </div>
+
+            <div class="form-group">
+              <label>Monthly Invoice Volume</label>
+              <input type="number" id="monthly_invoice_volume" value="2000" required>
+            </div>
+
+            <div class="form-group">
+              <label>Number of AP Staff</label>
+              <input type="number" id="num_ap_staff" value="3" required>
+            </div>
+
+            <div class="form-group">
+              <label>Average Hours per Invoice</label>
+              <input type="number" step="0.01" id="avg_hours_per_invoice" value="0.17" required>
+            </div>
+
+            <div class="form-group">
+              <label>Hourly Wage ($)</label>
+              <input type="number" id="hourly_wage" value="30" required>
+            </div>
+
+            <div class="form-group">
+              <label>Manual Error Rate (%)</label>
+              <input type="number" step="0.1" id="error_rate_manual" value="0.5" required>
+            </div>
+
+            <div class="form-group">
+              <label>Cost Per Error ($)</label>
+              <input type="number" id="error_cost" value="100" required>
+            </div>
+
+            <div class="form-group">
+              <label>Time Horizon (months)</label>
+              <input type="number" id="time_horizon_months" value="36" required>
+            </div>
+
+            <div class="form-group">
+              <label>Implementation Cost ($)</label>
+              <input type="number" id="one_time_implementation_cost" value="50000" required>
+            </div>
+
+            <div class="loading" id="loading">
+              <div class="spinner"></div>
+              <p>Calculating your savings...</p>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Calculate My Savings</button>
+            <button type="button" id="save-btn" class="btn btn-secondary"> Save</button>
+          </form>
+        </div>
+
+        <!-- Results Panel -->
+        <div>
+          <h2> Your Potential Savings</h2>
+          <div class="results" id="results">
+            <div class="highlight-box">
+              <p> Great news! Here's what automation can do for your business:</p>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Monthly Savings</div>
+              <div class="metric-value">$<span id="monthly_savings">0</span></div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Payback Period</div>
+              <div class="metric-value"><span id="payback_months">0</span><span class="metric-unit">months</span></div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">36-Month ROI</div>
+              <div class="metric-value"><span id="roi_percentage">0</span><span class="metric-unit">%</span></div>
+            </div>
+
+            <button id="download-btn" class="btn btn-download"> Download Full Report</button>
+          </div>
+
+          <div class="empty-state" id="empty-state">
+            <p> Fill in your details and hit calculate to see your potential savings!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saved Scenarios -->
+    <div class="card scenarios-section">
+      <h2> Saved Scenarios <span class="badge" id="scenario-count">0</span></h2>
+      <div id="scenarios-list"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentResults = null;
+    let currentInputs = null;
+
+    // Calculate ROI
+    document.getElementById('roi-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const loading = document.getElementById('loading');
+      const emptyState = document.getElementById('empty-state');
+      const results = document.getElementById('results');
+      
+      loading.classList.add('show');
+      emptyState.style.display = 'none';
+      results.classList.remove('show');
+
+      const inputs = {
+        monthly_invoice_volume: +document.getElementById('monthly_invoice_volume').value,
+        num_ap_staff: +document.getElementById('num_ap_staff').value,
+        avg_hours_per_invoice: +document.getElementById('avg_hours_per_invoice').value,
+        hourly_wage: +document.getElementById('hourly_wage').value,
+        error_rate_manual: +document.getElementById('error_rate_manual').value,
+        error_cost: +document.getElementById('error_cost').value,
+        time_horizon_months: +document.getElementById('time_horizon_months').value,
+        one_time_implementation_cost: +document.getElementById('one_time_implementation_cost').value
+      };
+      
+      try {
+        const res = await fetch('http://localhost:3000/simulate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(inputs)
+        });
+        
+        const data = await res.json();
+        currentResults = data;
+        currentInputs = inputs;
+        
+        setTimeout(() => {
+          document.getElementById('monthly_savings').textContent = parseFloat(data.monthly_savings).toLocaleString();
+          document.getElementById('payback_months').textContent = data.payback_months;
+          document.getElementById('roi_percentage').textContent = data.roi_percentage;
+          
+          loading.classList.remove('show');
+          results.classList.add('show');
+        }, 800);
+      } catch (error) {
+        alert('Error calculating ROI. Make sure the server is running!');
+        loading.classList.remove('show');
+        emptyState.style.display = 'block';
+      }
+    });
+
+    // Save scenario
+    document.getElementById('save-btn').addEventListener('click', async () => {
+      if (!currentResults) {
+        alert('Please calculate first!');
+        return;
+      }
+      
+      const scenario_name = document.getElementById('scenario_name').value;
+      
+      try {
+        await fetch('http://localhost:3000/scenarios', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ scenario_name, inputs: currentInputs, results: currentResults })
+        });
+        
+        alert(' Scenario saved successfully!');
+        loadScenarios();
+      } catch (error) {
+        alert('Error saving scenario');
+      }
+    });
+
+    // Download report
+    document.getElementById('download-btn').addEventListener('click', async () => {
+      const email = prompt(' Enter your email to receive the report:');
+      if (!email || !email.includes('@')) {
+        alert('Please enter a valid email address');
+        return;
+      }
+      
+      try {
+        const res = await fetch('http://localhost:3000/report/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, results: currentResults, inputs: currentInputs })
+        });
+        
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'roi-report.html';
+        a.click();
+        
+        alert(' Report downloaded successfully!');
+      } catch (error) {
+        alert('Error generating report');
+      }
+    });
+
+    // Load scenarios
+    async function loadScenarios() {
+      try {
+        const res = await fetch('http://localhost:3000/scenarios');
+        const scenarios = await res.json();
+        
+        document.getElementById('scenario-count').textContent = scenarios.length;
+        
+        const list = document.getElementById('scenarios-list');
+        
+        if (scenarios.length === 0) {
+          list.innerHTML = '<div class="empty-state"><p>No saved scenarios yet. Save your first calculation!</p></div>';
+          return;
+        }
+        
+        list.innerHTML = scenarios.map(s => 
+          `<div class="scenario-item" onclick="loadScenario(${s.id})">
+            <div>
+              <div class="scenario-name"> ${s.scenario_name}</div>
+              <div class="scenario-date">${new Date(s.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+            </div>
+            <div style="color: #10b981; font-weight: 600;">→</div>
+          </div>`
+        ).join('');
+      } catch (error) {
+        console.error('Error loading scenarios:', error);
+      }
+    }
+
+    async function loadScenario(id) {
+      try {
+        const res = await fetch(`http://localhost:3000/scenarios/${id}`);
+        const scenario = await res.json();
+        
+        Object.keys(scenario.inputs).forEach(key => {
+          const el = document.getElementById(key);
+          if (el) el.value = scenario.inputs[key];
+        });
+        
+        document.getElementById('scenario_name').value = scenario.scenario_name;
+        
+        alert(' Scenario loaded! Click "Calculate My Savings" to see results.');
+      } catch (error) {
+        alert('Error loading scenario');
+      }
+    }
+
+    // Load scenarios on page load
+    loadScenarios();
+  </script>
+</body>
+</html>
